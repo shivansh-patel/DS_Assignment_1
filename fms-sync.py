@@ -39,24 +39,24 @@ def write_in_file(file_name,file_number):
                 raise Exception('Invalid File extension')
     except Exception as e:
         print(e,'for file', file_name)
+    finally:
+        print('Writing operation has ended.')
 
 """Logs the occurance of 'MARUTI' in count.log file at regular intervals"""
 def log_occurance(file_1,file_2):
     try:
         while not stop_event.is_set():
             file1_count = 0
+            file2_count = 0
+            """reduced the use of try block"""
             try:
                 with open(file_1, 'r') as file:
                     file1_count = file.read().splitlines().count('MARUTI')
-            except FileNotFoundError:
-                print('File1 not found')
 
-            file2_count = 0
-            try:
                 with open(file_2, 'r') as file:
                     file2_count = file.read().splitlines().count('MARUTI')
-            except FileNotFoundError:
-                print('File2 not found')
+            except FileNotFoundError as f:
+                print(f'File not found : {f}')
 
             try:
                 timestamp = datetime.datetime.now()
@@ -70,7 +70,9 @@ def log_occurance(file_1,file_2):
                 print('Error while logging data : ',e)
 
     except Exception as e:
-        print(f'Exception occured while monitorint: {e}\n')
+        print(f'Exception occurred while monitoring: {e}\n')
+    finally:
+        print('Logging operation has ended.')
 
 def main():
 
@@ -104,11 +106,13 @@ def main():
         print("Shutting down the system ...")
         stop_event.set()
 
-    file1_thread.join(timeout=2)
-    file2_thread.join(timeout=2)
-    monitoring_thread.join(timeout=2)
-    print('System shutdown successful!')
-    print('Time elapsed: ', datetime.datetime.now() - start)
+        """brought the thread handling in the except block"""
+        file1_thread.join(timeout=2)
+        file2_thread.join(timeout=2)
+        monitoring_thread.join(timeout=2)
+    finally:
+        print('System shutdown successful!')
+        print('Time elapsed: ', datetime.datetime.now() - start)
 
 if __name__ == '__main__':
     main()
